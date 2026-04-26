@@ -1,0 +1,69 @@
+syntax = "proto3";
+package collector;
+import "google/protobuf/timestamp.proto";
+option go_package = "./collector";
+
+service CollectorService {
+  rpc GetAvailableSlots (SlotsRequest) returns (SlotsResponse);
+  rpc BookSlot (BookRequest) returns (BookResponse);
+  rpc AuthorizeUser (AuthRequest) returns (AuthResponse);
+  rpc UpdateTasks (CalendarRequest) returns (TasksRepsonse);
+  rpc UpdateReviews (CalendarRequest) returns (ReviewsResponse);
+}
+
+message  SlotsRequest {
+  string user_id = 1;
+  string project_id = 2 ;
+}
+message SlotsResponse {
+  repeated Slot slots = 1;
+}
+
+message Slot {
+  string id = 1;
+  string star_time = 2;
+  string end_time = 3;
+}
+
+message BookRequest {
+  string user_id = 1;
+  string slot_id =2;
+}
+message BookResponse {
+  bool success =1 ;
+  string error_message = 2;
+}
+
+message AuthRequest {
+  string login = 1;
+  string password = 2;
+  string school_id = 3;
+}
+message AuthResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CalendarRequest {
+  string school_login = 1;
+}
+
+message TasksRepsonse {
+  repeated Task task = 1;
+}
+message Task {
+  string available_slots =1 ;
+  google.protobuf.Timestamp closest_slot_time =2;
+  string project_id = 3;
+  string project_name = 4;
+}
+
+message ReviewsResponse {
+  repeated Review review = 1;
+}
+message Review  {
+  string task_id =1 ;
+  string task_name = 2;
+  string  user_under_review  = 3;
+  google.protobuf.Timestamp slot_time = 4;
+}

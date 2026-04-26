@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  collector-db:
+    image: postgres:15-alpine
+    container_name: collector-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./database/database_up.sql:/docker-entrypoint-initdb.d/init.sql
+      - collector_postgres_data:/var/lib/postgresql/data
+    networks:
+      - collector-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d collector_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s21-collector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: s21-collector
+    env_file: .env
+    environment:
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@collector-db:5432/${DB_NAME}?sslmode=disable
+      - GRPC_PORT=:50051
+      - BOOKING_MANAGER_ADDR=booking-manager:50051
+      # ports:
+      # - "50052:50051"
+    depends_on:
+      collector-db:
+        condition: service_healthy
+    networks:
+      - collector-net
+      - shared_net
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+
+volumes:
+  collector_postgres_data:
+
+networks:
+  collector-net:
+    driver: bridge

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package booking;
+option go_package = "./booking";
+
+service BookingService {
+  // Вызывается коллектором когда проект готов к сдаче
+  rpc OnProjectReady (ProjectReadyRequest) returns (Response);
+  // Вызывается телеграм ботом когда пользователь нажал проверку
+  rpc OnUserDecision (UserDecisionRequest) returns (Response);
+  // Вызывается Коллектор в случае появления новой записи
+  rpc SendAlert (AlertRequest) returns (Response);
+  // сохранение слота проверки
+  rpc SaveSoonProject (SaveSoonProjectRequest) returns(Response);
+}
+
+message ProjectReadyRequest {
+  string user_id = 1;
+  string project_id = 2;
+  string project_name = 3;
+}
+
+message UserDecisionRequest {
+  string user_id = 1;
+  string task_id = 2;
+  string decision = 3; // AUTO или MANUAL
+}
+
+message Response {
+  bool success = 1;
+  string message = 2;
+}
+
+message AlertRequest {
+  string school_login = 1;
+  string project_id = 2;
+  string project_name = 3;
+  string text = 4;
+}
+
+message SaveSoonProjectRequest {
+  string project_id = 1;
+  string project_name = 2;
+  string reviewer = 3;
+  string student = 4;
+  string time = 5;
+}

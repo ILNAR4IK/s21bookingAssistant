@@ -1,0 +1,23 @@
+syntax = "proto3";
+package notifier;
+option go_package = "./notifier";
+
+service NotifierService {
+  rpc SendNotification (NotificationRequest) returns (NotificationResponse);
+  rpc SendInteraction (InteractionRequest) returns (NotificationResponse);
+}
+
+message NotificationRequest {
+  string user_id = 1;
+  string text = 2;
+}
+
+message InteractionRequest {
+  string user_id = 1;
+  string text = 2;
+  repeated string buttons = 3;
+}
+
+message NotificationResponse {
+  bool success = 1;
+}

@@ -1,0 +1,16 @@
+hunter:
+  scan_interval_seconds: 30
+  max_attempts: 100
+  auto_booking_enabled: true
+
+watcher:
+  check_interval_minutes: 5
+  sync_days_forward: 7
+
+notifications:
+  language: "ru"
+  retry_delay_ms: 500
+  enable_rocket_status: true
+
+server:
+  grpc_timeout_ms: 5000

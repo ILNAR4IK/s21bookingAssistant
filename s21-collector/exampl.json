@@ -1,0 +1,363 @@
+{
+  "data": {
+    "calendarEventS21": {
+      "getMyCalendarEvents": [
+        {
+          "id": "3035218",
+          "start": "2026-04-14T08:15:00Z",
+          "end": "2026-04-14T21:00:00Z",
+          "description": "",
+          "eventType": "Я проверяю",
+          "eventCode": "student_check",
+          "eventSlots": [
+            {
+              "id": "4352859",
+              "type": "FREE_TIME",
+              "start": "2026-04-14T15:30:00Z",
+              "end": "2026-04-14T21:00:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4352858",
+              "type": "FREE_TIME",
+              "start": "2026-04-14T08:15:00Z",
+              "end": "2026-04-14T15:00:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4350387",
+              "type": "BOOKED_TIME",
+              "start": "2026-04-14T15:00:00Z",
+              "end": "2026-04-14T15:30:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            }
+          ],
+          "bookings": [
+            {
+              "id": "1887871",
+              "answerId": null,
+              "eventSlotId": "4350387",
+              "task": null,
+              "eventSlot": {
+                "id": "4350387",
+                "start": "2026-04-14T15:00:00Z",
+                "end": "2026-04-14T15:30:00Z",
+                "event": {
+                  "eventUserRole": "STUDENT",
+                  "eventCode": "student_check",
+                  "__typename": "CalendarEvent"
+                },
+                "school": {
+                  "shortName": "21 Moscow",
+                  "__typename": "School"
+                },
+                "__typename": "CalendarTimeSlot"
+              },
+              "verifierUser": {
+                "id": "8f2fb43c-82ba-45ab-a631-ca074ac444ed",
+                "login": "scannerr",
+                "__typename": "User"
+              },
+              "verifiableInfo": null,
+              "bookingStatus": "TASK_SEND_FOR_CHECK_TO_STUDENT",
+              "isOnline": true,
+              "vcLinkUrl": "https://salutejazz.ru/juh64a?psw=OAtUChMcVw4GG1McTAhAHQkRTg",
+              "additionalChecklist": {
+                "filledChecklistId": "1873765",
+                "filledChecklistStatusRecordingEnum": "FILE_NOT_REQUIRED",
+                "__typename": "AdditionalChecklist"
+              },
+              "__typename": "CalendarBooking"
+            }
+          ],
+          "exam": null,
+          "studentCodeReview": null,
+          "activity": null,
+          "goals": [],
+          "penalty": null,
+          "__typename": "CalendarEvent"
+        },
+        {
+          "id": "3035195",
+          "start": "2026-04-13T07:45:00Z",
+          "end": "2026-04-13T15:15:00Z",
+          "description": "",
+          "eventType": "Я проверяю",
+          "eventCode": "student_check",
+          "eventSlots": [
+            {
+              "id": "4352607",
+              "type": "FREE_TIME",
+              "start": "2026-04-13T14:00:00Z",
+              "end": "2026-04-13T15:15:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4352606",
+              "type": "FREE_TIME",
+              "start": "2026-04-13T10:00:00Z",
+              "end": "2026-04-13T13:30:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4350890",
+              "type": "BOOKED_TIME",
+              "start": "2026-04-13T13:30:00Z",
+              "end": "2026-04-13T14:00:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4350889",
+              "type": "FREE_TIME",
+              "start": "2026-04-13T07:45:00Z",
+              "end": "2026-04-13T09:30:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            },
+            {
+              "id": "4350364",
+              "type": "BOOKED_TIME",
+              "start": "2026-04-13T09:30:00Z",
+              "end": "2026-04-13T10:00:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            }
+          ],
+          "bookings": [
+            {
+              "id": "1887785",
+              "answerId": "49644114",
+              "eventSlotId": "4350890",
+              "task": {
+                "id": "356272",
+                "goalId": "26557",
+                "goalName": "DO1_Linux",
+                "studentTaskAdditionalAttributes": {
+                  "cookiesCount": 1,
+                  "__typename": "StudentTaskAdditionalAttributes"
+                },
+                "assignmentType": "INDIVIDUAL",
+                "__typename": "Task"
+              },
+              "eventSlot": {
+                "id": "4350890",
+                "start": "2026-04-13T13:30:00Z",
+                "end": "2026-04-13T14:00:00Z",
+                "event": {
+                  "eventUserRole": "STUDENT",
+                  "eventCode": "student_check",
+                  "__typename": "CalendarEvent"
+                },
+                "school": {
+                  "shortName": "21 Moscow",
+                  "__typename": "School"
+                },
+                "__typename": "CalendarTimeSlot"
+              },
+              "verifierUser": {
+                "id": "8f2fb43c-82ba-45ab-a631-ca074ac444ed",
+                "login": "scannerr",
+                "__typename": "User"
+              },
+              "verifiableInfo": {
+                "verifiableStudents": [
+                  {
+                    "userId": "39fb29ae-0cd3-4341-b055-aca073114980",
+                    "login": "andremar",
+                    "avatarUrl": "/services/storage/download/global/ad9d2d3c-5b03-11eb-ae93-0242ac130002?path=default_avatar/noavatar.png",
+                    "levelCode": 8,
+                    "isTeamLead": null,
+                    "cookiesCount": 7,
+                    "codeReviewPoints": 5,
+                    "school": {
+                      "shortName": "21 Kazan",
+                      "__typename": "School"
+                    },
+                    "__typename": "VerifiableStudent"
+                  }
+                ],
+                "team": null,
+                "__typename": "VerifiableInfo"
+              },
+              "bookingStatus": "TASK_CHECKED_BY_STUDENT",
+              "isOnline": true,
+              "vcLinkUrl": null,
+              "additionalChecklist": {
+                "filledChecklistId": "1873678",
+                "filledChecklistStatusRecordingEnum": "FILE_NOT_REQUIRED",
+                "__typename": "AdditionalChecklist"
+              },
+              "__typename": "CalendarBooking"
+            },
+            {
+              "id": "1887067",
+              "answerId": "50200623",
+              "eventSlotId": "4350364",
+              "task": {
+                "id": "1521090",
+                "goalId": "71030",
+                "goalName": "CbS3_Networking_basics_Part 3",
+                "studentTaskAdditionalAttributes": {
+                  "cookiesCount": 1,
+                  "__typename": "StudentTaskAdditionalAttributes"
+                },
+                "assignmentType": "INDIVIDUAL",
+                "__typename": "Task"
+              },
+              "eventSlot": {
+                "id": "4350364",
+                "start": "2026-04-13T09:30:00Z",
+                "end": "2026-04-13T10:00:00Z",
+                "event": {
+                  "eventUserRole": "STUDENT",
+                  "eventCode": "student_check",
+                  "__typename": "CalendarEvent"
+                },
+                "school": {
+                  "shortName": "21 Moscow",
+                  "__typename": "School"
+                },
+                "__typename": "CalendarTimeSlot"
+              },
+              "verifierUser": {
+                "id": "8f2fb43c-82ba-45ab-a631-ca074ac444ed",
+                "login": "scannerr",
+                "__typename": "User"
+              },
+              "verifiableInfo": {
+                "verifiableStudents": [
+                  {
+                    "userId": "9d843a12-05fb-4aac-988d-02159c63bbb5",
+                    "login": "satoshel",
+                    "avatarUrl": "/services/storage/download/global/ad9d2d3c-5b03-11eb-ae93-0242ac130002?path=default_avatar/noavatar.png",
+                    "levelCode": 9,
+                    "isTeamLead": null,
+                    "cookiesCount": 9,
+                    "codeReviewPoints": 5,
+                    "school": {
+                      "shortName": "21 Novosibirsk",
+                      "__typename": "School"
+                    },
+                    "__typename": "VerifiableStudent"
+                  }
+                ],
+                "team": null,
+                "__typename": "VerifiableInfo"
+              },
+              "bookingStatus": "TASK_CHECKED_BY_STUDENT",
+              "isOnline": true,
+              "vcLinkUrl": null,
+              "additionalChecklist": {
+                "filledChecklistId": "1872876",
+                "filledChecklistStatusRecordingEnum": "FILE_NOT_REQUIRED",
+                "__typename": "AdditionalChecklist"
+              },
+              "__typename": "CalendarBooking"
+            }
+          ],
+          "exam": null,
+          "studentCodeReview": null,
+          "activity": null,
+          "goals": [],
+          "penalty": null,
+          "__typename": "CalendarEvent"
+        },
+        {
+          "id": "3036981",
+          "start": "2026-04-13T15:15:00Z",
+          "end": "2026-04-13T21:15:00Z",
+          "description": "",
+          "eventType": "Я проверяю",
+          "eventCode": "student_check",
+          "eventSlots": [
+            {
+              "id": "4352540",
+              "type": "FREE_TIME",
+              "start": "2026-04-13T15:15:00Z",
+              "end": "2026-04-13T21:15:00Z",
+              "event": {
+                "eventUserRole": "STUDENT",
+                "__typename": "CalendarEvent"
+              },
+              "school": {
+                "shortName": "21 Moscow",
+                "__typename": "School"
+              },
+              "__typename": "CalendarTimeSlot"
+            }
+          ],
+          "bookings": [],
+          "exam": null,
+          "studentCodeReview": null,
+          "activity": null,
+          "goals": [],
+          "penalty": null,
+          "__typename": "CalendarEvent"
+        }
+      ],
+      "__typename": "CalendarEventS21Queries"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "data": {
+    "student": {
+      "getNameLessStudentTimeslotsForReview": {
+        "checkDuration": 30,
+        "projectReviewsInfo": {
+          "reviewByStudentCount": 3,
+          "relevantReviewByStudentsCount": 1,
+          "reviewByInspectionStaffCount": 0,
+          "relevantReviewByInspectionStaffCount": 0,
+          "p2pRequirementStatus": "NEED_STUDENT_CHECK",
+          "__typename": "ProjectReviewsInfo"
+        },
+        "timeSlots": [
+          {
+            "start": "2026-04-11T20:15:00Z",
+            "end": "2026-04-11T23:00:00Z",
+            "validStartTimes": [
+              "2026-04-11T20:30:00Z",
+              "2026-04-11T21:00:00Z",
+              "2026-04-11T21:15:00Z",
+              "2026-04-11T21:30:00Z",
+              "2026-04-11T21:45:00Z",
+              "2026-04-11T22:00:00Z",
+              "2026-04-11T22:15:00Z",
+              "2026-04-11T22:30:00Z"
+            ],
+            "staffSlot": false,
+            "__typename": "CalendarNamelessTimeSlot"
+          },
+          {
+            "start": "2026-04-12T07:00:00Z",
+            "end": "2026-04-12T09:00:00Z",
+            "validStartTimes": [
+              "2026-04-12T07:00:00Z",
+              "2026-04-12T07:15:00Z",
+              "2026-04-12T07:30:00Z",
+              "2026-04-12T07:45:00Z",
+              "2026-04-12T08:00:00Z",
+              "2026-04-12T08:15:00Z",
+              "2026-04-12T08:30:00Z"
+            ],
+            "staffSlot": false,
+            "__typename": "CalendarNamelessTimeSlot"
+          },
+          {
+            "start": "2026-04-12T09:30:00Z",
+            "end": "2026-04-12T11:00:00Z",
+            "validStartTimes": [
+              "2026-04-12T09:30:00Z",
+              "2026-04-12T09:45:00Z",
+              "2026-04-12T10:00:00Z",
+              "2026-04-12T10:15:00Z",
+              "2026-04-12T10:30:00Z"
+            ],
+            "staffSlot": false,
+            "__typename": "CalendarNamelessTimeSlot"
+          },
+          {
+            "start": "2026-04-12T17:00:00Z",
+            "end": "2026-04-12T17:30:00Z",
+            "validStartTimes": [
+              "2026-04-12T17:00:00Z"
+            ],
+            "staffSlot": false,
+            "__typename": "CalendarNamelessTimeSlot"
+          },
+          {
+            "start": "2026-04-12T18:00:00Z",
+            "end": "2026-04-12T19:00:00Z",
+            "validStartTimes": [
+              "2026-04-12T18:00:00Z",
+              "2026-04-12T18:30:00Z"
+            ],
+            "staffSlot": false,
+            "__typename": "CalendarNamelessTimeSlot"
+          }
+        ],
+        "__typename": "CalendarNamelessTimeSlotResponse"
+      },
+      "__typename": "StudentQueries"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+
+include:
+   - ./booking-manager/docker-compose.yml
+   - ./s21-collector/docker-compose.yml
+   - ./telegram-notifier/docker-compose.yml
+   - ./rocket-bridge/docker-compose.yml
+
+networks:
+  shared_net:
+    driver: bridge
+    name: shared_net

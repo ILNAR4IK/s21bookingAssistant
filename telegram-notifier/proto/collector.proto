@@ -1,0 +1,46 @@
+syntax = "proto3";
+package collector;
+option go_package = "./collector";
+
+service CollectorService {
+  rpc GetAvailableSlots (SlotsRequest) returns (SlotsResponse);
+  rpc BookSlot (BookRequest) returns (BookResponse);
+  rpc AuthorizeUser (AuthRequest) returns (AuthResponse);
+}
+
+message  SlotsRequest {
+  string user_id = 1;
+  string project_id = 2 ;
+}
+
+message SlotsResponse {
+  repeated Slot slots = 1;
+}
+
+
+message Slot {
+  string id = 1;
+  string star_time = 2;
+  string end_time = 3;
+}
+
+message BookRequest {
+  string user_id = 1;
+  string slot_id =2;
+
+}
+message BookResponse {
+  bool success =1 ;
+  string error_message = 2;
+}
+
+message AuthRequest {
+  string login = 1;
+  string password = 2;
+  string school_id = 3;
+}
+
+message AuthResponse {
+  bool success = 1;
+  string message = 2;
+}

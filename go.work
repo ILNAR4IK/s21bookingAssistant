@@ -1,0 +1,9 @@
+go 1.25.7
+
+use (
+	./booking-manager
+	./core-shared
+	./rocket-bridge
+	./s21-collector
+	./telegram-notifier
+)

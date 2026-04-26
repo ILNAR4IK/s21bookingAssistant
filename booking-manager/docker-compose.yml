@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: booking-postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+    - "5432:5432"
+    volumes:
+      - ./database/database_up.sql:/docker-entrypoint-initdb.d/init.sql
+      - booking_postgres_data:/var/lib/postgresql/data
+    networks:
+      - booking-manager_net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d booking_db" ]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  booking-manager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booking_manager
+    env_file: .env
+    environment:
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?sslmode=disable
+      - GRPC_PORT=:50051
+      - NOTIFIER_ADDR=notifier-telegram:50051
+      - ROCKET_ADDR=notifier-rocket:50051
+    ports:
+      - "50051:50051"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - booking-manager_net
+      - shared_net
+
+volumes:
+  booking_postgres_data:
+
+networks:
+  booking-manager_net:
+    driver: bridge
