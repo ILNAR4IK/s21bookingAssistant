@@ -10,13 +10,14 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
-    ports:
-    - "5437:5432"
+      #ports:
+    #- "5437:5432"
     volumes:
       - ./database/database_up.sql:/docker-entrypoint-initdb.d/init.sql
       - rocket_db_data:/var/lib/postgresql/data
     networks:
       - rocket-net
+    command: ["postgres", "-c", "log_checkpoints=off"]
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USER} -d rocket_db" ]
       interval: 5s
@@ -34,8 +35,8 @@ services:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@rocket-db:5432/${DB_NAME}?sslmode=disable
       - GRPC_PORT=:50051
       - BOOKING_MANAGER_ADDR=booking-manager:50051
-    ports:
-    - "50065:50051"
+      #ports:
+    #- "50065:50051"
     depends_on:
       rocket-db:
         condition: service_healthy

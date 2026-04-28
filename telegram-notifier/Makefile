@@ -1,4 +1,6 @@
 .PHONY: run build proto clean db-up
+PROTO_DIR = proto
+GEN_DIR = internal/pb
 
 db-up:
 	psql $(DB_URL) -f database/database_up.sql
@@ -9,6 +11,15 @@ clean:
 
 run: proto
 	docker-compose up -d
+
+
+proto:
+	@mkdir -p $(GEN_DIR)
+	protoc --proto_path=$(PROTO_DIR) \
+		--go_out=$(GEN_DIR)  \
+		--go-grpc_out=$(GEN_DIR)  \
+		$(PROTO_DIR)/*.proto
+	@echo "Proto generated in $(GEN_DIR)"
 
 re:
 	clear

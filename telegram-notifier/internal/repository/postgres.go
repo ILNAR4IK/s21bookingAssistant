@@ -60,8 +60,9 @@ func (r *PostgresRepository) UpdateLogin(ctx context.Context, chatID int64, logi
 }
 func (r *PostgresRepository) GetLoginByChatID(ctx context.Context, chatID int64) (string, error) {
 	var login string
-	query := `SELECT school_login FROM user_chats 
-            	WHERE tg_chat_id = $1`
+	query := `SELECT school_login
+						FROM user_chats
+            WHERE tg_chat_id = $1`
 	err := r.db.QueryRowContext(ctx, query, chatID).Scan(&login)
 	return login, err
 }

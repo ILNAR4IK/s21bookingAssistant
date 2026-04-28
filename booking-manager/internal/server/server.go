@@ -3,11 +3,13 @@ package server
 import (
 	"booking-manager/internal/models"
 	book_pb "booking-manager/internal/pb/booking"
+	"booking-manager/internal/pb/collector"
 	not_pb "booking-manager/internal/pb/notifier"
 	"booking-manager/internal/pb/rocket"
 	rok_pb "booking-manager/internal/pb/rocket"
 	"context"
 	"database/sql"
+	"errors"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"log"
 	"time"
@@ -19,13 +21,15 @@ type BookingServer struct {
 	notifier not_pb.NotifierServiceClient
 	rocket   rok_pb.RocketServiceServer
 	rock     rocket.RocketServiceClient
+	coll     collector.CollectorServiceClient
 }
 
-func NewBookingServer(db *sql.DB, not not_pb.NotifierServiceClient, rock rocket.RocketServiceClient) *BookingServer {
+func NewBookingServer(db *sql.DB, not not_pb.NotifierServiceClient, rock rocket.RocketServiceClient, coll collector.CollectorServiceClient) *BookingServer {
 	return &BookingServer{
 		db:       db,
 		notifier: not,
 		rock:     rock,
+		coll:     coll,
 	}
 }
 
@@ -33,8 +37,8 @@ func (s *BookingServer) OnProjectReady(ctx context.Context, req *book_pb.Project
 	log.Printf("Project %s is ready for user %s", req.ProjectName, req.UserId)
 
 	query := `
-		INSERT INTO booking_tasks (user_id, project_id, project_name, status)
-		VALUES ($1, $2, $3, 'WAITING_FOR_USER')
+		INSERT INTO booking_tasks (id, project_id, project_name)
+		VALUES ($1, $2, $3)
 		RETURNING id
 `
 	var taskID string
@@ -145,7 +149,8 @@ func (s *BookingServer) SaveSoonProject(ctx context.Context, req *book_pb.SaveSo
 
 func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequest) (*book_pb.UpdateResponse, error) {
 
-	// TODO: 1. Сначала дергаем обновление сервиса
+	// TODO: 1. Сначала дергаем полное обновление обновление сервиса
+	log.Printf("Обращение в UpdateState в Booking manager, ChatId: %s", req.ChatId)
 
 	// 2.потом обращаемся к базе данных и вытягиваем данные
 
@@ -153,13 +158,25 @@ func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequ
 
 	userProjectsQuery := `
 			SELECT available_slots, closest_slot_time, project_id, project_name, updated_at
-			from booking_tasks
-			where school_login = $1
+			from booking_tasks bt
+			join user_settings uc on uc.school_login = bt.school_login
+			where uc.tg_id = $1
+			order by project_id
 `
-	rows, err := s.db.QueryContext(ctx, userProjectsQuery, req.SchoolLogin)
+	rows, err := s.db.QueryContext(ctx, userProjectsQuery, req.ChatId)
 	if err != nil {
-		log.Printf("ошибка базы данных  для юзера %s: %v", req.SchoolLogin, err)
-		return nil, err
+		if errors.Is(err, sql.ErrNoRows) {
+			log.Print("нет строк в ответе UpdateState")
+			return &book_pb.UpdateResponse{
+				AvailableProjects:   []*book_pb.AvailableProject{},
+				ActiveRegistrations: []*book_pb.ActiveRegistration{},
+			}, nil
+		}
+		log.Printf("ошибка базы данных  для юзерАйди %s: %v", req.ChatId, err)
+		return &book_pb.UpdateResponse{
+			AvailableProjects:   []*book_pb.AvailableProject{},
+			ActiveRegistrations: []*book_pb.ActiveRegistration{},
+		}, err
 	}
 	defer rows.Close()
 
@@ -169,7 +186,7 @@ func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequ
 		var closestSlot, updatedAt time.Time
 		var projectId int64
 		if err := rows.Scan(&slotsCount, &closestSlot, &projectId, &projectName, &updatedAt); err != nil {
-			log.Printf("ошибка маппинга результатов запроса для юзера %s: %v", req.SchoolLogin, err)
+			log.Printf("ошибка маппинга результатов запроса для юзерАйди %s: %v", req.ChatId, err)
 			return nil, err
 		}
 
@@ -181,15 +198,18 @@ func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequ
 		})
 	}
 
+	log.Printf("Проверили - длина userProjects %d", len(userProjects))
+
 	var reviewRegistrations []models.ActiveRegistration
 	reviewRegistrationsQuery := `
 			SELECT task_name, user_under_review, slot_time, updated_at
-			from review_slots
-			where school_login = $1
+			from review_slots rs
+			join user_settings us on us.school_login = rs.school_login
+			where us.tg_id = $1
 `
-	reviewRows, err := s.db.QueryContext(ctx, reviewRegistrationsQuery, req.SchoolLogin)
+	reviewRows, err := s.db.QueryContext(ctx, reviewRegistrationsQuery, req.ChatId)
 	if err != nil {
-		log.Printf("ошибка базы данных  для юзера %s: %v", req.SchoolLogin, err)
+		log.Printf("ошибка базы данных  для юзерАди %s: %v", req.ChatId, err)
 		return nil, err
 	}
 	defer reviewRows.Close()
@@ -197,22 +217,24 @@ func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequ
 	for reviewRows.Next() {
 		var reviewSlot models.ActiveRegistration
 		if err := rows.Scan(&reviewSlot.ProjectName, &reviewSlot.ReviewerLogin, &reviewSlot.StartTime, &reviewSlot.UpdatedAt); err != nil {
-			log.Printf("ошибка маппинга результатов запроса для юзера %s: %v", req.SchoolLogin, err)
+			log.Printf("ошибка маппинга результатов запроса для юзерАди %s: %v", req.ChatId, err)
 			return nil, err
 		}
 		reviewRegistrations = append(reviewRegistrations, reviewSlot)
 	}
+	log.Printf("Проверили - длина reviewRegistrations %d", len(reviewRegistrations))
 
 	// 3. ковертируем из models в protobuf
 	var updateResponse book_pb.UpdateResponse
 	for _, v := range userProjects {
-		updateResponse.AvailableProjects = append(updateResponse.AvailableProjects, &book_pb.AvailableProject{
+		project := &book_pb.AvailableProject{
 			ProjectName: v.ProjectName,
 			SlotsCount:  int32(v.SlotsCount),
 			ClosestSlot: timestamppb.New(v.ClosestSlot),
 			ProjectId:   v.ProjectId,
 			UpdatedAt:   timestamppb.New(v.UpdatedAt),
-		})
+		}
+		updateResponse.AvailableProjects = append(updateResponse.AvailableProjects, project)
 	}
 
 	for _, w := range reviewRegistrations {
@@ -225,5 +247,28 @@ func (s *BookingServer) UpdateState(ctx context.Context, req *book_pb.UpdateRequ
 		})
 	}
 
+	log.Printf("размер возвращаемоего &updateResponse.AvailableProjects: %d", len(updateResponse.AvailableProjects))
+
 	return &updateResponse, nil
+}
+
+func (s *BookingServer) SaveSchoolLogin(ctx context.Context, req *book_pb.SaveLoginRequest) (*book_pb.SaveLoginResponse, error) {
+
+	// просто сохраняем в базу данных
+	query := `
+			insert into user_settings(school_login, tg_id)
+			values ($1, $2)
+			on conflict (school_login)
+			do update set
+			              tg_id = excluded.tg_id
+`
+	_, err := s.db.ExecContext(ctx, query,
+		req.Login,
+		req.TgChatId)
+	if err != nil {
+		log.Printf("ошибка сохранения логина %s userId %d: %v", req.Login, req.TgChatId, err)
+		return &book_pb.SaveLoginResponse{Status: false}, err
+	}
+
+	return &book_pb.SaveLoginResponse{Status: true}, nil
 }

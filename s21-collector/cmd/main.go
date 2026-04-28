@@ -12,8 +12,6 @@ import (
 	grpc2 "s21-collector/internal/delivery/grpc"
 	bookingpb "s21-collector/internal/pb/booking"
 	collectorpb "s21-collector/internal/pb/collector"
-	"s21-collector/internal/usecase"
-	"time"
 )
 
 func main() {
@@ -65,26 +63,10 @@ func main() {
 	collectorpb.RegisterCollectorServiceServer(grpcServer, serverInstance)
 	log.Println("Collector and GRPC server is running on :50051")
 
-	go func() {
+	func() {
 		if err := grpcServer.Serve(lis); err != nil {
 			log.Fatalf("failed to server GRPC: %v", err)
 		}
 	}()
 
-	min, err := time.ParseDuration(os.Getenv("INTERVAL"))
-	interval := min
-	now := time.Now()
-	nextTick := now.Truncate(interval).Add(interval).Add(time.Minute)
-	diff := time.Until(nextTick)
-	timer := time.NewTimer(diff)
-	select {
-	case <-timer.C:
-		go usecase.RunWatcher(db, bmClient)
-	}
-
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for range ticker.C {
-		go usecase.RunWatcher(db, bmClient)
-	}
 }

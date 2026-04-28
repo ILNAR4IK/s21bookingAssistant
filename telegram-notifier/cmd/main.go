@@ -13,6 +13,7 @@ import (
 	"os"
 	gprc_server "telegram-notifier/internal/delivery/grpc"
 	"telegram-notifier/internal/delivery/telegram"
+	"telegram-notifier/internal/pb/booking"
 	col_pb "telegram-notifier/internal/pb/collector"
 	pb "telegram-notifier/internal/pb/notifier"
 	"telegram-notifier/internal/repository"
@@ -23,6 +24,7 @@ func main() {
 	dbURL := os.Getenv("DB_URL")
 	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
 	collectorAddr := os.Getenv("COLLECTOR_ADDR")
+	managerAddr := os.Getenv("BOOKING_MANAGER_ADDR")
 	gprcPort := os.Getenv("GRPC_PORT")
 
 	db, err := sql.Open("postgres", dbURL)
@@ -47,12 +49,19 @@ func main() {
 
 	log.Println("Схема базы данных проверена/обновлена")
 
-	conn, err := grpc.NewClient(collectorAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	connColl, err := grpc.NewClient(collectorAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		log.Fatalf("Error connecting to Collector: %v", err)
 	}
-	defer conn.Close()
-	collectorClient := col_pb.NewCollectorServiceClient(conn)
+	defer connColl.Close()
+	collClient := col_pb.NewCollectorServiceClient(connColl)
+
+	connMng, err := grpc.NewClient(managerAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("Error connecting to Manager: %v", err)
+	}
+	defer connMng.Close()
+	managerClient := booking.NewBookingServiceClient(connMng)
 
 	repo := repository.NewPostgresRepository(db)
 	bot, err := telego.NewBot(botToken)
@@ -60,7 +69,7 @@ func main() {
 		log.Fatalf("Error Bot initializing: %v ", err)
 	}
 
-	srv := service.NewService(repo, bot, collectorClient)
+	srv := service.NewService(repo, bot, collClient, managerClient)
 
 	go func() {
 		lis, err := net.Listen("tcp", gprcPort)

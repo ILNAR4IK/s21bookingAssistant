@@ -16,7 +16,7 @@ END $$;
 CREATE TABLE IF NOT EXISTS user_settings (
     user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- айдишник юзера в базе
     school_login VARCHAR(50) UNIQUE, -- ник в школе21
-    tg_name VARCHAR(50), -- ник в тг для контакта
+    tg_id VARCHAR(50), -- ник в тг для контакта
     autoresponder_enabled BOOLEAN, -- включен ли автоответчик
     token_valid boolean -- валидность токена
 );
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS user_settings (
 -- Список проектов юзера с мета информацией
 CREATE TABLE IF NOT EXISTS booking_tasks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- айдишник таски
-    school_login VARCHAR(50) UNIQUE, -- ник в школе21
+    school_login VARCHAR(50), -- ник в школе21
     available_slots INTEGER, --  количество доступных слотов на помент последнего обновления
     closest_slot_time TIMESTAMP WITH TIME ZONE, -- ближаыйший слот
     project_id VARCHAR(255) NOT NULL, -- числовой айдишник проекта

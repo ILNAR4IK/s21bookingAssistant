@@ -19,9 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	BookingService_OnProjectReady_FullMethodName = "/booking.BookingService/OnProjectReady"
-	BookingService_OnUserDecision_FullMethodName = "/booking.BookingService/OnUserDecision"
-	BookingService_SendAlert_FullMethodName      = "/booking.BookingService/SendAlert"
+	BookingService_OnProjectReady_FullMethodName  = "/booking.BookingService/OnProjectReady"
+	BookingService_OnUserDecision_FullMethodName  = "/booking.BookingService/OnUserDecision"
+	BookingService_SendAlert_FullMethodName       = "/booking.BookingService/SendAlert"
+	BookingService_SaveSoonProject_FullMethodName = "/booking.BookingService/SaveSoonProject"
+	BookingService_UpdateState_FullMethodName     = "/booking.BookingService/UpdateState"
+	BookingService_SaveSchoolLogin_FullMethodName = "/booking.BookingService/SaveSchoolLogin"
 )
 
 // BookingServiceClient is the client API for BookingService service.
@@ -34,6 +37,12 @@ type BookingServiceClient interface {
 	OnUserDecision(ctx context.Context, in *UserDecisionRequest, opts ...grpc.CallOption) (*Response, error)
 	// Вызывается Коллектор в случае появления новой записи
 	SendAlert(ctx context.Context, in *AlertRequest, opts ...grpc.CallOption) (*Response, error)
+	// сохранение слота проверки
+	SaveSoonProject(ctx context.Context, in *SaveSoonProjectRequest, opts ...grpc.CallOption) (*Response, error)
+	// запрос текущих данных о слотах на проверку и проверках
+	UpdateState(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*UpdateResponse, error)
+	// сохранение юзера
+	SaveSchoolLogin(ctx context.Context, in *SaveLoginRequest, opts ...grpc.CallOption) (*SaveLoginResponse, error)
 }
 
 type bookingServiceClient struct {
@@ -74,6 +83,36 @@ func (c *bookingServiceClient) SendAlert(ctx context.Context, in *AlertRequest, 
 	return out, nil
 }
 
+func (c *bookingServiceClient) SaveSoonProject(ctx context.Context, in *SaveSoonProjectRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, BookingService_SaveSoonProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *bookingServiceClient) UpdateState(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*UpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateResponse)
+	err := c.cc.Invoke(ctx, BookingService_UpdateState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *bookingServiceClient) SaveSchoolLogin(ctx context.Context, in *SaveLoginRequest, opts ...grpc.CallOption) (*SaveLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveLoginResponse)
+	err := c.cc.Invoke(ctx, BookingService_SaveSchoolLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BookingServiceServer is the server API for BookingService service.
 // All implementations must embed UnimplementedBookingServiceServer
 // for forward compatibility.
@@ -84,6 +123,12 @@ type BookingServiceServer interface {
 	OnUserDecision(context.Context, *UserDecisionRequest) (*Response, error)
 	// Вызывается Коллектор в случае появления новой записи
 	SendAlert(context.Context, *AlertRequest) (*Response, error)
+	// сохранение слота проверки
+	SaveSoonProject(context.Context, *SaveSoonProjectRequest) (*Response, error)
+	// запрос текущих данных о слотах на проверку и проверках
+	UpdateState(context.Context, *UpdateRequest) (*UpdateResponse, error)
+	// сохранение юзера
+	SaveSchoolLogin(context.Context, *SaveLoginRequest) (*SaveLoginResponse, error)
 	mustEmbedUnimplementedBookingServiceServer()
 }
 
@@ -102,6 +147,15 @@ func (UnimplementedBookingServiceServer) OnUserDecision(context.Context, *UserDe
 }
 func (UnimplementedBookingServiceServer) SendAlert(context.Context, *AlertRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendAlert not implemented")
+}
+func (UnimplementedBookingServiceServer) SaveSoonProject(context.Context, *SaveSoonProjectRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveSoonProject not implemented")
+}
+func (UnimplementedBookingServiceServer) UpdateState(context.Context, *UpdateRequest) (*UpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateState not implemented")
+}
+func (UnimplementedBookingServiceServer) SaveSchoolLogin(context.Context, *SaveLoginRequest) (*SaveLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveSchoolLogin not implemented")
 }
 func (UnimplementedBookingServiceServer) mustEmbedUnimplementedBookingServiceServer() {}
 func (UnimplementedBookingServiceServer) testEmbeddedByValue()                        {}
@@ -178,6 +232,60 @@ func _BookingService_SendAlert_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BookingService_SaveSoonProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveSoonProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BookingServiceServer).SaveSoonProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BookingService_SaveSoonProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BookingServiceServer).SaveSoonProject(ctx, req.(*SaveSoonProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BookingService_UpdateState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BookingServiceServer).UpdateState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BookingService_UpdateState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BookingServiceServer).UpdateState(ctx, req.(*UpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BookingService_SaveSchoolLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BookingServiceServer).SaveSchoolLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BookingService_SaveSchoolLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BookingServiceServer).SaveSchoolLogin(ctx, req.(*SaveLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BookingService_ServiceDesc is the grpc.ServiceDesc for BookingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -196,6 +304,18 @@ var BookingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendAlert",
 			Handler:    _BookingService_SendAlert_Handler,
+		},
+		{
+			MethodName: "SaveSoonProject",
+			Handler:    _BookingService_SaveSoonProject_Handler,
+		},
+		{
+			MethodName: "UpdateState",
+			Handler:    _BookingService_UpdateState_Handler,
+		},
+		{
+			MethodName: "SaveSchoolLogin",
+			Handler:    _BookingService_SaveSchoolLogin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

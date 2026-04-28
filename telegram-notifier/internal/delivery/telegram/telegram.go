@@ -2,10 +2,13 @@ package telegram
 
 import (
 	"context"
+	"fmt"
 	"github.com/mymmrac/telego"
 	th "github.com/mymmrac/telego/telegohandler"
 	"log"
+	"telegram-notifier/internal/models"
 	"telegram-notifier/internal/service"
+	"time"
 )
 
 type BotHandler struct {
@@ -37,7 +40,7 @@ func (h *BotHandler) HandleStart(c *th.Context, update telego.Update) error {
 	}
 	_, err = c.Bot().SendMessage(dbCtx, &telego.SendMessageParams{
 		ChatID: telego.ChatID{ID: chatID},
-		Text:   "Type in your login to s21 platform",
+		Text:   "Введите логин от s21 платформы",
 	})
 	return err
 }
@@ -87,6 +90,54 @@ func (h *BotHandler) HandleMessage(c *th.Context, update telego.Update) error {
 				log.Printf("Error setting step Waiting_login in /start case: %v", err)
 			}
 		}
+		if text == "/update" {
+			_, err = c.Bot().SendMessage(dbCtx, &telego.SendMessageParams{
+				ChatID: telego.ChatID{ID: chatID},
+				Text:   "Щас обновим...",
+			})
+			updates, err := h.service.GetUpdate(dbCtx, chatID)
+			if err != nil {
+				log.Printf("Ошибка GetUpdates:%v", err)
+			}
+			updateMsg := ConvertProjectUpdate(updates)
+			msg := updateMsg
+			_, err = c.Bot().SendMessage(dbCtx, &telego.SendMessageParams{
+				ChatID:    telego.ChatID{ID: chatID},
+				Text:      msg,
+				ParseMode: "HTML",
+			})
+			log.Printf("отправилил сообщение %s", msg)
+		}
 	}
 	return err
+}
+
+func ConvertProjectUpdate(updates models.StatusUpdate) (text string) {
+	log.Printf("зашли в ConvertProjectUpdate- количество ивентов : %v", len(updates.Projects)+len(updates.Registrations))
+	if (len(updates.Projects) + len(updates.Registrations)) > 0 {
+		pretext := "🔔 Кое что найдено: \n\n"
+		var text1 string
+		for _, v := range updates.Projects {
+			timeTillSlot := int(v.ClosestSlot.Sub(time.Now()).Minutes())
+			text1 = text1 + fmt.Sprintf("📘 %s:\n %d сл., ближайший через %d мин.\n"+
+				"  <a href=\"https://platform.21-school.ru/calendar/review/%d\">Записаться</a> 📝 \n\n",
+				v.ProjectName, v.SlotsCount,
+				timeTillSlot, v.ProjectId)
+		}
+		var text2 string
+		if len(updates.Registrations) > 0 {
+			for _, v := range updates.Registrations {
+				timeTillCheck := int(v.StartTime.Sub(time.Now()).Minutes())
+				text2 = text2 + fmt.Sprintf(
+					"проверка проекта %s у %s через %d мин\n",
+					v.ProjectName, v.ReviewerLogin,
+					timeTillCheck)
+			}
+		}
+		text = pretext + text1 + text2
+	} else {
+		text = "пока что ничего не найдено. слотов для проверки проектов нет и к тебе тоже никто не записывался"
+	}
+	log.Printf("сообщение %s", text)
+	return text
 }

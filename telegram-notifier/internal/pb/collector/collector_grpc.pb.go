@@ -22,6 +22,8 @@ const (
 	CollectorService_GetAvailableSlots_FullMethodName = "/collector.CollectorService/GetAvailableSlots"
 	CollectorService_BookSlot_FullMethodName          = "/collector.CollectorService/BookSlot"
 	CollectorService_AuthorizeUser_FullMethodName     = "/collector.CollectorService/AuthorizeUser"
+	CollectorService_UpdateTasks_FullMethodName       = "/collector.CollectorService/UpdateTasks"
+	CollectorService_UpdateReviews_FullMethodName     = "/collector.CollectorService/UpdateReviews"
 )
 
 // CollectorServiceClient is the client API for CollectorService service.
@@ -31,6 +33,8 @@ type CollectorServiceClient interface {
 	GetAvailableSlots(ctx context.Context, in *SlotsRequest, opts ...grpc.CallOption) (*SlotsResponse, error)
 	BookSlot(ctx context.Context, in *BookRequest, opts ...grpc.CallOption) (*BookResponse, error)
 	AuthorizeUser(ctx context.Context, in *AuthRequest, opts ...grpc.CallOption) (*AuthResponse, error)
+	UpdateTasks(ctx context.Context, in *CalendarRequest, opts ...grpc.CallOption) (*TasksRepsonse, error)
+	UpdateReviews(ctx context.Context, in *CalendarRequest, opts ...grpc.CallOption) (*ReviewsResponse, error)
 }
 
 type collectorServiceClient struct {
@@ -71,6 +75,26 @@ func (c *collectorServiceClient) AuthorizeUser(ctx context.Context, in *AuthRequ
 	return out, nil
 }
 
+func (c *collectorServiceClient) UpdateTasks(ctx context.Context, in *CalendarRequest, opts ...grpc.CallOption) (*TasksRepsonse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TasksRepsonse)
+	err := c.cc.Invoke(ctx, CollectorService_UpdateTasks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *collectorServiceClient) UpdateReviews(ctx context.Context, in *CalendarRequest, opts ...grpc.CallOption) (*ReviewsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReviewsResponse)
+	err := c.cc.Invoke(ctx, CollectorService_UpdateReviews_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CollectorServiceServer is the server API for CollectorService service.
 // All implementations must embed UnimplementedCollectorServiceServer
 // for forward compatibility.
@@ -78,6 +102,8 @@ type CollectorServiceServer interface {
 	GetAvailableSlots(context.Context, *SlotsRequest) (*SlotsResponse, error)
 	BookSlot(context.Context, *BookRequest) (*BookResponse, error)
 	AuthorizeUser(context.Context, *AuthRequest) (*AuthResponse, error)
+	UpdateTasks(context.Context, *CalendarRequest) (*TasksRepsonse, error)
+	UpdateReviews(context.Context, *CalendarRequest) (*ReviewsResponse, error)
 	mustEmbedUnimplementedCollectorServiceServer()
 }
 
@@ -96,6 +122,12 @@ func (UnimplementedCollectorServiceServer) BookSlot(context.Context, *BookReques
 }
 func (UnimplementedCollectorServiceServer) AuthorizeUser(context.Context, *AuthRequest) (*AuthResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AuthorizeUser not implemented")
+}
+func (UnimplementedCollectorServiceServer) UpdateTasks(context.Context, *CalendarRequest) (*TasksRepsonse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTasks not implemented")
+}
+func (UnimplementedCollectorServiceServer) UpdateReviews(context.Context, *CalendarRequest) (*ReviewsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateReviews not implemented")
 }
 func (UnimplementedCollectorServiceServer) mustEmbedUnimplementedCollectorServiceServer() {}
 func (UnimplementedCollectorServiceServer) testEmbeddedByValue()                          {}
@@ -172,6 +204,42 @@ func _CollectorService_AuthorizeUser_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CollectorService_UpdateTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalendarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CollectorServiceServer).UpdateTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CollectorService_UpdateTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CollectorServiceServer).UpdateTasks(ctx, req.(*CalendarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CollectorService_UpdateReviews_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalendarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CollectorServiceServer).UpdateReviews(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CollectorService_UpdateReviews_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CollectorServiceServer).UpdateReviews(ctx, req.(*CalendarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CollectorService_ServiceDesc is the grpc.ServiceDesc for CollectorService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +258,14 @@ var CollectorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AuthorizeUser",
 			Handler:    _CollectorService_AuthorizeUser_Handler,
+		},
+		{
+			MethodName: "UpdateTasks",
+			Handler:    _CollectorService_UpdateTasks_Handler,
+		},
+		{
+			MethodName: "UpdateReviews",
+			Handler:    _CollectorService_UpdateReviews_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

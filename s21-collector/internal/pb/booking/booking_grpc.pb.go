@@ -24,6 +24,7 @@ const (
 	BookingService_SendAlert_FullMethodName       = "/booking.BookingService/SendAlert"
 	BookingService_SaveSoonProject_FullMethodName = "/booking.BookingService/SaveSoonProject"
 	BookingService_UpdateState_FullMethodName     = "/booking.BookingService/UpdateState"
+	BookingService_SaveSchoolLogin_FullMethodName = "/booking.BookingService/SaveSchoolLogin"
 )
 
 // BookingServiceClient is the client API for BookingService service.
@@ -40,6 +41,8 @@ type BookingServiceClient interface {
 	SaveSoonProject(ctx context.Context, in *SaveSoonProjectRequest, opts ...grpc.CallOption) (*Response, error)
 	// запрос текущих данных о слотах на проверку и проверках
 	UpdateState(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*UpdateResponse, error)
+	// сохранение юзера
+	SaveSchoolLogin(ctx context.Context, in *SaveLoginRequest, opts ...grpc.CallOption) (*SaveLoginResponse, error)
 }
 
 type bookingServiceClient struct {
@@ -100,6 +103,16 @@ func (c *bookingServiceClient) UpdateState(ctx context.Context, in *UpdateReques
 	return out, nil
 }
 
+func (c *bookingServiceClient) SaveSchoolLogin(ctx context.Context, in *SaveLoginRequest, opts ...grpc.CallOption) (*SaveLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveLoginResponse)
+	err := c.cc.Invoke(ctx, BookingService_SaveSchoolLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BookingServiceServer is the server API for BookingService service.
 // All implementations must embed UnimplementedBookingServiceServer
 // for forward compatibility.
@@ -114,6 +127,8 @@ type BookingServiceServer interface {
 	SaveSoonProject(context.Context, *SaveSoonProjectRequest) (*Response, error)
 	// запрос текущих данных о слотах на проверку и проверках
 	UpdateState(context.Context, *UpdateRequest) (*UpdateResponse, error)
+	// сохранение юзера
+	SaveSchoolLogin(context.Context, *SaveLoginRequest) (*SaveLoginResponse, error)
 	mustEmbedUnimplementedBookingServiceServer()
 }
 
@@ -138,6 +153,9 @@ func (UnimplementedBookingServiceServer) SaveSoonProject(context.Context, *SaveS
 }
 func (UnimplementedBookingServiceServer) UpdateState(context.Context, *UpdateRequest) (*UpdateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateState not implemented")
+}
+func (UnimplementedBookingServiceServer) SaveSchoolLogin(context.Context, *SaveLoginRequest) (*SaveLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveSchoolLogin not implemented")
 }
 func (UnimplementedBookingServiceServer) mustEmbedUnimplementedBookingServiceServer() {}
 func (UnimplementedBookingServiceServer) testEmbeddedByValue()                        {}
@@ -250,6 +268,24 @@ func _BookingService_UpdateState_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BookingService_SaveSchoolLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BookingServiceServer).SaveSchoolLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BookingService_SaveSchoolLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BookingServiceServer).SaveSchoolLogin(ctx, req.(*SaveLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BookingService_ServiceDesc is the grpc.ServiceDesc for BookingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -276,6 +312,10 @@ var BookingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateState",
 			Handler:    _BookingService_UpdateState_Handler,
+		},
+		{
+			MethodName: "SaveSchoolLogin",
+			Handler:    _BookingService_SaveSchoolLogin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

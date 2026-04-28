@@ -38,6 +38,7 @@ message AuthRequest {
   string login = 1;
   string password = 2;
   string school_id = 3;
+  int64 tg_chat_id = 4;
 }
 message AuthResponse {
   bool success = 1;

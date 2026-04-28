@@ -287,6 +287,7 @@ type AuthRequest struct {
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	SchoolId      string                 `protobuf:"bytes,3,opt,name=school_id,json=schoolId,proto3" json:"school_id,omitempty"`
+	TgChatId      int64                  `protobuf:"varint,4,opt,name=tg_chat_id,json=tgChatId,proto3" json:"tg_chat_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -340,6 +341,13 @@ func (x *AuthRequest) GetSchoolId() string {
 		return x.SchoolId
 	}
 	return ""
+}
+
+func (x *AuthRequest) GetTgChatId() int64 {
+	if x != nil {
+		return x.TgChatId
+	}
+	return 0
 }
 
 type AuthResponse struct {
@@ -682,11 +690,13 @@ const file_collector_proto_rawDesc = "" +
 	"\aslot_id\x18\x02 \x01(\tR\x06slotId\"M\n" +
 	"\fBookResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12#\n" +
-	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\"\\\n" +
+	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\"z\n" +
 	"\vAuthRequest\x12\x14\n" +
 	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1b\n" +
-	"\tschool_id\x18\x03 \x01(\tR\bschoolId\"B\n" +
+	"\tschool_id\x18\x03 \x01(\tR\bschoolId\x12\x1c\n" +
+	"\n" +
+	"tg_chat_id\x18\x04 \x01(\x03R\btgChatId\"B\n" +
 	"\fAuthResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"4\n" +

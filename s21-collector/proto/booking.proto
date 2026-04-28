@@ -16,6 +16,8 @@ service BookingService {
   rpc SaveSoonProject (SaveSoonProjectRequest) returns(Response);
   // запрос текущих данных о слотах на проверку и проверках
   rpc UpdateState (UpdateRequest) returns(UpdateResponse);
+  // сохранение юзера
+  rpc SaveSchoolLogin (SaveLoginRequest) returns(SaveLoginResponse);
 }
 
 message ProjectReadyRequest {
@@ -51,7 +53,7 @@ message SaveSoonProjectRequest {
 }
 
 message UpdateRequest {
-  string school_login = 1;
+  string chat_id =  1;
 }
 
 message UpdateResponse {
@@ -75,3 +77,10 @@ message ActiveRegistration {
   int64 project_id = 5;
 }
 
+message SaveLoginRequest {
+  string login = 1;
+  int64 tg_chat_id = 2;
+}
+message SaveLoginResponse {
+  bool status = 1;
+}

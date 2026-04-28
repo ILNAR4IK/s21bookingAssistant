@@ -340,7 +340,7 @@ func (x *SaveSoonProjectRequest) GetTime() string {
 
 type UpdateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	SchoolLogin   string                 `protobuf:"bytes,1,opt,name=school_login,json=schoolLogin,proto3" json:"school_login,omitempty"`
+	ChatId        string                 `protobuf:"bytes,1,opt,name=chat_id,json=chatId,proto3" json:"chat_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -375,9 +375,9 @@ func (*UpdateRequest) Descriptor() ([]byte, []int) {
 	return file_booking_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *UpdateRequest) GetSchoolLogin() string {
+func (x *UpdateRequest) GetChatId() string {
 	if x != nil {
-		return x.SchoolLogin
+		return x.ChatId
 	}
 	return ""
 }
@@ -586,6 +586,102 @@ func (x *ActiveRegistration) GetProjectId() int64 {
 	return 0
 }
 
+type SaveLoginRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	TgChatId      int64                  `protobuf:"varint,2,opt,name=tg_chat_id,json=tgChatId,proto3" json:"tg_chat_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveLoginRequest) Reset() {
+	*x = SaveLoginRequest{}
+	mi := &file_booking_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveLoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveLoginRequest) ProtoMessage() {}
+
+func (x *SaveLoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_booking_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveLoginRequest.ProtoReflect.Descriptor instead.
+func (*SaveLoginRequest) Descriptor() ([]byte, []int) {
+	return file_booking_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SaveLoginRequest) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *SaveLoginRequest) GetTgChatId() int64 {
+	if x != nil {
+		return x.TgChatId
+	}
+	return 0
+}
+
+type SaveLoginResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        bool                   `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveLoginResponse) Reset() {
+	*x = SaveLoginResponse{}
+	mi := &file_booking_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveLoginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveLoginResponse) ProtoMessage() {}
+
+func (x *SaveLoginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_booking_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveLoginResponse.ProtoReflect.Descriptor instead.
+func (*SaveLoginResponse) Descriptor() ([]byte, []int) {
+	return file_booking_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SaveLoginResponse) GetStatus() bool {
+	if x != nil {
+		return x.Status
+	}
+	return false
+}
+
 var File_booking_proto protoreflect.FileDescriptor
 
 const file_booking_proto_rawDesc = "" +
@@ -615,9 +711,9 @@ const file_booking_proto_rawDesc = "" +
 	"\fproject_name\x18\x02 \x01(\tR\vprojectName\x12\x1a\n" +
 	"\breviewer\x18\x03 \x01(\tR\breviewer\x12\x18\n" +
 	"\astudent\x18\x04 \x01(\tR\astudent\x12\x12\n" +
-	"\x04time\x18\x05 \x01(\tR\x04time\"2\n" +
-	"\rUpdateRequest\x12!\n" +
-	"\fschool_login\x18\x01 \x01(\tR\vschoolLogin\"\xaa\x01\n" +
+	"\x04time\x18\x05 \x01(\tR\x04time\"(\n" +
+	"\rUpdateRequest\x12\x17\n" +
+	"\achat_id\x18\x01 \x01(\tR\x06chatId\"\xaa\x01\n" +
 	"\x0eUpdateResponse\x12H\n" +
 	"\x12available_projects\x18\x01 \x03(\v2\x19.booking.AvailableProjectR\x11availableProjects\x12N\n" +
 	"\x14active_registrations\x18\x02 \x03(\v2\x1b.booking.ActiveRegistrationR\x13activeRegistrations\"\xef\x01\n" +
@@ -637,13 +733,20 @@ const file_booking_proto_rawDesc = "" +
 	"\x0ereviewer_login\x18\x03 \x01(\tR\rreviewerLogin\x12+\n" +
 	"\x11reviewer_location\x18\x04 \x01(\tR\x10reviewerLocation\x12\x1d\n" +
 	"\n" +
-	"project_id\x18\x05 \x01(\x03R\tprojectId2\xd4\x02\n" +
+	"project_id\x18\x05 \x01(\x03R\tprojectId\"F\n" +
+	"\x10SaveLoginRequest\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1c\n" +
+	"\n" +
+	"tg_chat_id\x18\x02 \x01(\x03R\btgChatId\"+\n" +
+	"\x11SaveLoginResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\bR\x06status2\x9e\x03\n" +
 	"\x0eBookingService\x12A\n" +
 	"\x0eOnProjectReady\x12\x1c.booking.ProjectReadyRequest\x1a\x11.booking.Response\x12A\n" +
 	"\x0eOnUserDecision\x12\x1c.booking.UserDecisionRequest\x1a\x11.booking.Response\x125\n" +
 	"\tSendAlert\x12\x15.booking.AlertRequest\x1a\x11.booking.Response\x12E\n" +
 	"\x0fSaveSoonProject\x12\x1f.booking.SaveSoonProjectRequest\x1a\x11.booking.Response\x12>\n" +
-	"\vUpdateState\x12\x16.booking.UpdateRequest\x1a\x17.booking.UpdateResponseB\vZ\t./bookingb\x06proto3"
+	"\vUpdateState\x12\x16.booking.UpdateRequest\x1a\x17.booking.UpdateResponse\x12H\n" +
+	"\x0fSaveSchoolLogin\x12\x19.booking.SaveLoginRequest\x1a\x1a.booking.SaveLoginResponseB\vZ\t./bookingb\x06proto3"
 
 var (
 	file_booking_proto_rawDescOnce sync.Once
@@ -657,7 +760,7 @@ func file_booking_proto_rawDescGZIP() []byte {
 	return file_booking_proto_rawDescData
 }
 
-var file_booking_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_booking_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_booking_proto_goTypes = []any{
 	(*ProjectReadyRequest)(nil),    // 0: booking.ProjectReadyRequest
 	(*UserDecisionRequest)(nil),    // 1: booking.UserDecisionRequest
@@ -668,26 +771,30 @@ var file_booking_proto_goTypes = []any{
 	(*UpdateResponse)(nil),         // 6: booking.UpdateResponse
 	(*AvailableProject)(nil),       // 7: booking.AvailableProject
 	(*ActiveRegistration)(nil),     // 8: booking.ActiveRegistration
-	(*timestamppb.Timestamp)(nil),  // 9: google.protobuf.Timestamp
+	(*SaveLoginRequest)(nil),       // 9: booking.SaveLoginRequest
+	(*SaveLoginResponse)(nil),      // 10: booking.SaveLoginResponse
+	(*timestamppb.Timestamp)(nil),  // 11: google.protobuf.Timestamp
 }
 var file_booking_proto_depIdxs = []int32{
 	7,  // 0: booking.UpdateResponse.available_projects:type_name -> booking.AvailableProject
 	8,  // 1: booking.UpdateResponse.active_registrations:type_name -> booking.ActiveRegistration
-	9,  // 2: booking.AvailableProject.closest_slot:type_name -> google.protobuf.Timestamp
-	9,  // 3: booking.AvailableProject.updated_at:type_name -> google.protobuf.Timestamp
-	9,  // 4: booking.ActiveRegistration.start_time:type_name -> google.protobuf.Timestamp
+	11, // 2: booking.AvailableProject.closest_slot:type_name -> google.protobuf.Timestamp
+	11, // 3: booking.AvailableProject.updated_at:type_name -> google.protobuf.Timestamp
+	11, // 4: booking.ActiveRegistration.start_time:type_name -> google.protobuf.Timestamp
 	0,  // 5: booking.BookingService.OnProjectReady:input_type -> booking.ProjectReadyRequest
 	1,  // 6: booking.BookingService.OnUserDecision:input_type -> booking.UserDecisionRequest
 	3,  // 7: booking.BookingService.SendAlert:input_type -> booking.AlertRequest
 	4,  // 8: booking.BookingService.SaveSoonProject:input_type -> booking.SaveSoonProjectRequest
 	5,  // 9: booking.BookingService.UpdateState:input_type -> booking.UpdateRequest
-	2,  // 10: booking.BookingService.OnProjectReady:output_type -> booking.Response
-	2,  // 11: booking.BookingService.OnUserDecision:output_type -> booking.Response
-	2,  // 12: booking.BookingService.SendAlert:output_type -> booking.Response
-	2,  // 13: booking.BookingService.SaveSoonProject:output_type -> booking.Response
-	6,  // 14: booking.BookingService.UpdateState:output_type -> booking.UpdateResponse
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
+	9,  // 10: booking.BookingService.SaveSchoolLogin:input_type -> booking.SaveLoginRequest
+	2,  // 11: booking.BookingService.OnProjectReady:output_type -> booking.Response
+	2,  // 12: booking.BookingService.OnUserDecision:output_type -> booking.Response
+	2,  // 13: booking.BookingService.SendAlert:output_type -> booking.Response
+	2,  // 14: booking.BookingService.SaveSoonProject:output_type -> booking.Response
+	6,  // 15: booking.BookingService.UpdateState:output_type -> booking.UpdateResponse
+	10, // 16: booking.BookingService.SaveSchoolLogin:output_type -> booking.SaveLoginResponse
+	11, // [11:17] is the sub-list for method output_type
+	5,  // [5:11] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
 	5,  // [5:5] is the sub-list for extension extendee
 	0,  // [0:5] is the sub-list for field type_name
@@ -704,7 +811,7 @@ func file_booking_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_booking_proto_rawDesc), len(file_booking_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

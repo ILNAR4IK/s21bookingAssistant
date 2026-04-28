@@ -3,8 +3,10 @@ package grpc
 import (
 	"context"
 	"database/sql"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	"log"
 	"s21-collector/internal/auth"
+	"s21-collector/internal/models"
 	bookingpb "s21-collector/internal/pb/booking"
 	collectorpb "s21-collector/internal/pb/collector"
 	"s21-collector/internal/s21fetcher"
@@ -70,9 +72,23 @@ func (s *CollectorServer) AuthorizeUser(ctx context.Context, req *collectorpb.Au
 		log.Printf("Ошибка авторизации %v", err)
 		return &collectorpb.AuthResponse{
 			Success: false,
-			Message: "Не уадалось войти в школу 21. Проверьте логин и пароль",
+			Message: "Не удалось войти в школу 21. Проверьте логин и пароль",
 		}, nil
 	}
+
+	_, err = s.BmClient.SaveSchoolLogin(ctx, &bookingpb.SaveLoginRequest{
+		Login:    req.Login,
+		TgChatId: req.TgChatId,
+	})
+	if err != nil {
+		log.Printf("error saveSchoolLogin over grpc booking manager: %v", err)
+		return &collectorpb.AuthResponse{
+			Success: false,
+			Message: "GRPC booking manager Error",
+		}, nil
+	}
+
+	log.Printf("Успешно отправили юзера %s в базу booking manager", req.Login)
 
 	_, err = s.Db.ExecContext(ctx, `
 		INSERT INTO user_tokens (school_login, token_id, school_id)
@@ -95,47 +111,59 @@ func (s *CollectorServer) AuthorizeUser(ctx context.Context, req *collectorpb.Au
 	}, nil
 }
 
-func (s *CollectorServer) UpdateTasks(ctx context.Context, req *collectorpb.CalendarRequest) (*collectorpb.TasksRepsonse, error) {
+func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.CalendarRequest) (*collectorpb.ReviewsResponse, error) {
 
+	var registrations []models.ActiveRegistration
 	database := s.Db
-	bookingClient := s.BmClient
 	login := req.SchoolLogin
 	var token, school string // school_login, token_id и school_id
 	log.Printf("Запущен метод UpdateTasks")
 	err := database.QueryRowContext(ctx, `
-							SELECT school_login, token_id, school_id
+							SELECT token_id, school_id
 							FROM user_tokens
 							where school_login = $1
 							`, req.SchoolLogin).Scan(&token, &school)
 	if err != nil {
-		log.Printf("DB error: %v", err)
+		log.Printf("DB error in UpdateTasks: %v", err)
 		return nil, err
 	}
 
 	client := s21fetcher.NewS21Client(token, school)
-	err = usecase.CalendarFetcher(client, req.SchoolLogin, token, school, database, bookingClient)
+
+	registrations, err = usecase.ReviewsFetcher(client, login, token, school)
 	if err != nil {
 		log.Printf("Fetcher Error for user %s: %v", login, err)
 		return nil, err
 	}
 
-	return nil, err
+	log.Printf("found %d registrations", len(registrations))
+
+	var pbReviews collectorpb.ReviewsResponse
+	for _, v := range registrations {
+		pbReviews.Review = append(pbReviews.Review, &collectorpb.Review{
+			TaskId:          strconv.FormatInt(v.ProjectId, 10),
+			TaskName:        v.ProjectName,
+			UserUnderReview: v.ReviewerLogin,
+			SlotTime:        timestamppb.New(v.StartTime),
+		})
+	}
+
+	return &pbReviews, err
 }
 
-func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.CalendarRequest) (*collectorpb.ReviewsResponse, error) {
+func (s *CollectorServer) UpdateTasks(ctx context.Context, req *collectorpb.CalendarRequest) (*collectorpb.TasksRepsonse, error) {
 
 	database := s.Db
-	bookingClient := s.BmClient
 	login := req.SchoolLogin
 	var token, school string // school_login, token_id и school_id
 	log.Printf("Запущен метод UpdateTasks")
 	err := database.QueryRowContext(ctx, `
-							SELECT school_login, token_id, school_id
+							SELECT token_id, school_id
 							FROM user_tokens
 							where school_login = $1
 							`, req.SchoolLogin).Scan(&token, &school)
 	if err != nil {
-		log.Printf("DB error: %v", err)
+		log.Printf("DB  error in UpdateReviews: %v", err)
 		return nil, err
 	}
 
@@ -152,8 +180,11 @@ func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.Ca
 	if err != nil {
 		log.Printf("Ошибка client.FetchGetStudentInReviewsProjects %v", err)
 	}
-	log.Printf("Количество пойманных подходящих project %d\n", len(projects))
+	log.Printf("Количество пойманных проектов %d\n", len(projects))
+	var pbResponse collectorpb.TasksRepsonse
+	pbResponse.Task = make([]*collectorpb.Task, len(projects))
 
+	var count = 0
 	for _, project := range projects {
 		log.Printf("Найден проект %s под названием %s для user %s\n", project.TaskId, project.Name, login)
 		currentTaskId, err := client.FetchCalendarGetModule(project.TaskId)
@@ -172,10 +203,10 @@ func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.Ca
 		log.Printf("количество пойманных окон на проверку %d\n", len(slots))
 		var message string = "\n"
 		var foundTotal = len(slots)
-		var earliestSlot string
+		//var earliestSlot string
 		if foundTotal > 0 {
 			log.Printf("количество пойманных слотов на проверку %d\n", foundTotal)
-			earliestSlot = slots[0].ValidStartTimes[0].In(time.FixedZone("MSK", 3*3600)).Format("02.01 15:04") + " MSK" + "\n"
+			//			earliestSlot = slots[0].ValidStartTimes[0].In(time.FixedZone("MSK", 3*3600)).Format("02.01 15:04") + " MSK" + "\n"
 			for _, slotWindow := range slots {
 				for _, slot := range slotWindow.ValidStartTimes {
 					message += strconv.Itoa(foundTotal) + ": " + slot.In(time.FixedZone("MSK", 3*3600)).Format("02.01 15:04") + " MSK" + "\n"
@@ -184,14 +215,22 @@ func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.Ca
 			}
 
 			// если есть новые слоты, отправляем сообщение через booking manager
-			_, _ = bookingClient.SendAlert(context.Background(), &bookingpb.AlertRequest{
+			/*	_, _ = bookingClient.SendAlert(context.Background(), &bookingpb.AlertRequest{
 				SchoolLogin: login,
 				ProjectId:   currentTaskId,
 				ProjectName: project.Name,
 				Text: "Дружище, есть возможность записаться на проверку в течение следующих 6 часов.\n" +
 					strconv.Itoa(foundTotal) + " окон.\n" +
 					" Ближайшее окно в " + earliestSlot,
-			})
+			})*/
+
+			pbResponse.Task[count] = &collectorpb.Task{
+				AvailableSlots:  strconv.Itoa(foundTotal),
+				ClosestSlotTime: timestamppb.New(slots[0].ValidStartTimes[0]),
+				ProjectId:       project.TaskId,
+				ProjectName:     project.Name,
+			}
+			count++
 		}
 
 		// выбор пользователем слота
@@ -221,5 +260,5 @@ func (s *CollectorServer) UpdateReviews(ctx context.Context, req *collectorpb.Ca
 			log.Printf("пойманный success Fetch_removeP2P  %v\n", success)*/
 	}
 
-	return nil, err
+	return &pbResponse, err
 }

@@ -9,6 +9,7 @@ import (
 	bookingpb "s21-collector/internal/pb/booking"
 	"s21-collector/internal/s21fetcher"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -113,4 +114,51 @@ func CalendarFetcher(client *s21fetcher.S21Client, login, token, school string, 
 		}
 	}
 	return nil
+}
+
+func ReviewsFetcher(client *s21fetcher.S21Client, login, token, school string) ([]models.ActiveRegistration, error) {
+
+	var registrations []models.ActiveRegistration
+	now := time.Now()
+	events, err := client.FetchCalendar(now, now.AddDate(0, 0, 1))
+
+	if err != nil {
+		if strings.Contains(err.Error(), "StatusUnauthorized") {
+			fmt.Printf("Ошибка авторизации StatusUnauthorized: %v", err)
+			return nil, fmt.Errorf("ошибка авторизации StatusUnauthorized: %v", err)
+		}
+		fmt.Printf("Ошибка client.FetchCalendar: %v", err)
+		return nil, err
+	}
+
+	fmt.Printf("caledar fetching for user %s", login)
+	for _, event := range events {
+		if event.EventType == "Я проверяю" {
+			for _, booking := range event.Bookings {
+				var projectId, projectName, student, schoolName string
+				if booking.Task == (models.Task{}) {
+					projectId = "Еще не добавили"
+					projectName = "Еще не добавили"
+					student = "пока_пусто"
+					schoolName = "the hoods"
+				} else {
+					projectId = booking.Task.ID
+					projectName = booking.Task.GoalID
+					student = booking.VerifiableInfo.VerifiableStudents[0].Login
+					schoolName = booking.VerifiableInfo.VerifiableStudents[0].School.ShortName
+				}
+				pjctId, _ := strconv.Atoi(projectId)
+				registrations = append(registrations, models.ActiveRegistration{
+					ProjectName:      projectName,
+					StartTime:        booking.EventSlot.Start,
+					SchoolLogin:      login,
+					ReviewerLogin:    student,
+					ReviewerLocation: schoolName,
+					ProjectId:        int64(pjctId),
+					UpdatedAt:        time.Now(),
+				})
+			}
+		}
+	}
+	return registrations, nil
 }

@@ -38,6 +38,7 @@ message AuthRequest {
   string login = 1;
   string password = 2;
   string school_id = 3;
+  int64 tg_chat_id = 4;
 }
 message AuthResponse {
   bool success = 1;
@@ -52,14 +53,14 @@ message TasksRepsonse {
   repeated Task task = 1;
 }
 message Task {
-    string available_slots =1 ;
-    google.protobuf.Timestamp closest_slot_time =2;
-    string project_id = 3;
-    string project_name = 4;
+  string available_slots =1 ;
+  google.protobuf.Timestamp closest_slot_time =2;
+  string project_id = 3;
+  string project_name = 4;
 }
 
 message ReviewsResponse {
-repeated Review review = 1;
+  repeated Review review = 1;
 }
 message Review  {
   string task_id =1 ;

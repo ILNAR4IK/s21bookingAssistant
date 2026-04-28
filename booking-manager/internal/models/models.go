@@ -16,6 +16,7 @@ type StudentState struct {
 }
 
 type AvailableProject struct {
+	SchoolLogin string
 	ProjectName string
 	SlotsCount  int
 	ClosestSlot time.Time
@@ -26,6 +27,7 @@ type AvailableProject struct {
 type ActiveRegistration struct {
 	ProjectName      string
 	StartTime        time.Time
+	SchoolLogin      string
 	ReviewerLogin    string
 	ReviewerLocation string
 	ProjectId        int64

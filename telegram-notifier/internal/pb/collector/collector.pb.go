@@ -9,6 +9,7 @@ package collector
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -179,7 +180,7 @@ func (x *Slot) GetEndTime() string {
 
 type BookRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	SlotId        string                 `protobuf:"bytes,2,opt,name=slot_id,json=slotId,proto3" json:"slot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -215,9 +216,9 @@ func (*BookRequest) Descriptor() ([]byte, []int) {
 	return file_collector_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *BookRequest) GetLogin() string {
+func (x *BookRequest) GetUserId() string {
 	if x != nil {
-		return x.Login
+		return x.UserId
 	}
 	return ""
 }
@@ -286,6 +287,7 @@ type AuthRequest struct {
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	SchoolId      string                 `protobuf:"bytes,3,opt,name=school_id,json=schoolId,proto3" json:"school_id,omitempty"`
+	TgChatId      int64                  `protobuf:"varint,4,opt,name=tg_chat_id,json=tgChatId,proto3" json:"tg_chat_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -341,6 +343,13 @@ func (x *AuthRequest) GetSchoolId() string {
 	return ""
 }
 
+func (x *AuthRequest) GetTgChatId() int64 {
+	if x != nil {
+		return x.TgChatId
+	}
+	return 0
+}
+
 type AuthResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
@@ -393,11 +402,279 @@ func (x *AuthResponse) GetMessage() string {
 	return ""
 }
 
+type CalendarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SchoolLogin   string                 `protobuf:"bytes,1,opt,name=school_login,json=schoolLogin,proto3" json:"school_login,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CalendarRequest) Reset() {
+	*x = CalendarRequest{}
+	mi := &file_collector_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CalendarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CalendarRequest) ProtoMessage() {}
+
+func (x *CalendarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_collector_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CalendarRequest.ProtoReflect.Descriptor instead.
+func (*CalendarRequest) Descriptor() ([]byte, []int) {
+	return file_collector_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CalendarRequest) GetSchoolLogin() string {
+	if x != nil {
+		return x.SchoolLogin
+	}
+	return ""
+}
+
+type TasksRepsonse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Task          []*Task                `protobuf:"bytes,1,rep,name=task,proto3" json:"task,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TasksRepsonse) Reset() {
+	*x = TasksRepsonse{}
+	mi := &file_collector_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TasksRepsonse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TasksRepsonse) ProtoMessage() {}
+
+func (x *TasksRepsonse) ProtoReflect() protoreflect.Message {
+	mi := &file_collector_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TasksRepsonse.ProtoReflect.Descriptor instead.
+func (*TasksRepsonse) Descriptor() ([]byte, []int) {
+	return file_collector_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *TasksRepsonse) GetTask() []*Task {
+	if x != nil {
+		return x.Task
+	}
+	return nil
+}
+
+type Task struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	AvailableSlots  string                 `protobuf:"bytes,1,opt,name=available_slots,json=availableSlots,proto3" json:"available_slots,omitempty"`
+	ClosestSlotTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=closest_slot_time,json=closestSlotTime,proto3" json:"closest_slot_time,omitempty"`
+	ProjectId       string                 `protobuf:"bytes,3,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	ProjectName     string                 `protobuf:"bytes,4,opt,name=project_name,json=projectName,proto3" json:"project_name,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Task) Reset() {
+	*x = Task{}
+	mi := &file_collector_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Task) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Task) ProtoMessage() {}
+
+func (x *Task) ProtoReflect() protoreflect.Message {
+	mi := &file_collector_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Task.ProtoReflect.Descriptor instead.
+func (*Task) Descriptor() ([]byte, []int) {
+	return file_collector_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Task) GetAvailableSlots() string {
+	if x != nil {
+		return x.AvailableSlots
+	}
+	return ""
+}
+
+func (x *Task) GetClosestSlotTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ClosestSlotTime
+	}
+	return nil
+}
+
+func (x *Task) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *Task) GetProjectName() string {
+	if x != nil {
+		return x.ProjectName
+	}
+	return ""
+}
+
+type ReviewsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Review        []*Review              `protobuf:"bytes,1,rep,name=review,proto3" json:"review,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewsResponse) Reset() {
+	*x = ReviewsResponse{}
+	mi := &file_collector_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewsResponse) ProtoMessage() {}
+
+func (x *ReviewsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_collector_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewsResponse.ProtoReflect.Descriptor instead.
+func (*ReviewsResponse) Descriptor() ([]byte, []int) {
+	return file_collector_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ReviewsResponse) GetReview() []*Review {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
+type Review struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	TaskId          string                 `protobuf:"bytes,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	TaskName        string                 `protobuf:"bytes,2,opt,name=task_name,json=taskName,proto3" json:"task_name,omitempty"`
+	UserUnderReview string                 `protobuf:"bytes,3,opt,name=user_under_review,json=userUnderReview,proto3" json:"user_under_review,omitempty"`
+	SlotTime        *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=slot_time,json=slotTime,proto3" json:"slot_time,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Review) Reset() {
+	*x = Review{}
+	mi := &file_collector_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Review) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Review) ProtoMessage() {}
+
+func (x *Review) ProtoReflect() protoreflect.Message {
+	mi := &file_collector_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Review.ProtoReflect.Descriptor instead.
+func (*Review) Descriptor() ([]byte, []int) {
+	return file_collector_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *Review) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *Review) GetTaskName() string {
+	if x != nil {
+		return x.TaskName
+	}
+	return ""
+}
+
+func (x *Review) GetUserUnderReview() string {
+	if x != nil {
+		return x.UserUnderReview
+	}
+	return ""
+}
+
+func (x *Review) GetSlotTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SlotTime
+	}
+	return nil
+}
+
 var File_collector_proto protoreflect.FileDescriptor
 
 const file_collector_proto_rawDesc = "" +
 	"\n" +
-	"\x0fcollector.proto\x12\tcollector\"F\n" +
+	"\x0fcollector.proto\x12\tcollector\x1a\x1fgoogle/protobuf/timestamp.proto\"F\n" +
 	"\fSlotsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
@@ -407,24 +684,45 @@ const file_collector_proto_rawDesc = "" +
 	"\x04Slot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tstar_time\x18\x02 \x01(\tR\bstarTime\x12\x19\n" +
-	"\bend_time\x18\x03 \x01(\tR\aendTime\"<\n" +
-	"\vBookRequest\x12\x14\n" +
-	"\x05login\x18\x01 \x01(\tR\x05login\x12\x17\n" +
+	"\bend_time\x18\x03 \x01(\tR\aendTime\"?\n" +
+	"\vBookRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\aslot_id\x18\x02 \x01(\tR\x06slotId\"M\n" +
 	"\fBookResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12#\n" +
-	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\"\\\n" +
+	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\"z\n" +
 	"\vAuthRequest\x12\x14\n" +
 	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x1b\n" +
-	"\tschool_id\x18\x03 \x01(\tR\bschoolId\"B\n" +
+	"\tschool_id\x18\x03 \x01(\tR\bschoolId\x12\x1c\n" +
+	"\n" +
+	"tg_chat_id\x18\x04 \x01(\x03R\btgChatId\"B\n" +
 	"\fAuthResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage2\xd9\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"4\n" +
+	"\x0fCalendarRequest\x12!\n" +
+	"\fschool_login\x18\x01 \x01(\tR\vschoolLogin\"4\n" +
+	"\rTasksRepsonse\x12#\n" +
+	"\x04task\x18\x01 \x03(\v2\x0f.collector.TaskR\x04task\"\xb9\x01\n" +
+	"\x04Task\x12'\n" +
+	"\x0favailable_slots\x18\x01 \x01(\tR\x0eavailableSlots\x12F\n" +
+	"\x11closest_slot_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x0fclosestSlotTime\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x03 \x01(\tR\tprojectId\x12!\n" +
+	"\fproject_name\x18\x04 \x01(\tR\vprojectName\"<\n" +
+	"\x0fReviewsResponse\x12)\n" +
+	"\x06review\x18\x01 \x03(\v2\x11.collector.ReviewR\x06review\"\xa3\x01\n" +
+	"\x06Review\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12\x1b\n" +
+	"\ttask_name\x18\x02 \x01(\tR\btaskName\x12*\n" +
+	"\x11user_under_review\x18\x03 \x01(\tR\x0fuserUnderReview\x127\n" +
+	"\tslot_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bslotTime2\xe7\x02\n" +
 	"\x10CollectorService\x12F\n" +
 	"\x11GetAvailableSlots\x12\x17.collector.SlotsRequest\x1a\x18.collector.SlotsResponse\x12;\n" +
 	"\bBookSlot\x12\x16.collector.BookRequest\x1a\x17.collector.BookResponse\x12@\n" +
-	"\rAuthorizeUser\x12\x16.collector.AuthRequest\x1a\x17.collector.AuthResponseB\rZ\v./collectorb\x06proto3"
+	"\rAuthorizeUser\x12\x16.collector.AuthRequest\x1a\x17.collector.AuthResponse\x12C\n" +
+	"\vUpdateTasks\x12\x1a.collector.CalendarRequest\x1a\x18.collector.TasksRepsonse\x12G\n" +
+	"\rUpdateReviews\x12\x1a.collector.CalendarRequest\x1a\x1a.collector.ReviewsResponseB\rZ\v./collectorb\x06proto3"
 
 var (
 	file_collector_proto_rawDescOnce sync.Once
@@ -438,29 +736,43 @@ func file_collector_proto_rawDescGZIP() []byte {
 	return file_collector_proto_rawDescData
 }
 
-var file_collector_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_collector_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_collector_proto_goTypes = []any{
-	(*SlotsRequest)(nil),  // 0: collector.SlotsRequest
-	(*SlotsResponse)(nil), // 1: collector.SlotsResponse
-	(*Slot)(nil),          // 2: collector.Slot
-	(*BookRequest)(nil),   // 3: collector.BookRequest
-	(*BookResponse)(nil),  // 4: collector.BookResponse
-	(*AuthRequest)(nil),   // 5: collector.AuthRequest
-	(*AuthResponse)(nil),  // 6: collector.AuthResponse
+	(*SlotsRequest)(nil),          // 0: collector.SlotsRequest
+	(*SlotsResponse)(nil),         // 1: collector.SlotsResponse
+	(*Slot)(nil),                  // 2: collector.Slot
+	(*BookRequest)(nil),           // 3: collector.BookRequest
+	(*BookResponse)(nil),          // 4: collector.BookResponse
+	(*AuthRequest)(nil),           // 5: collector.AuthRequest
+	(*AuthResponse)(nil),          // 6: collector.AuthResponse
+	(*CalendarRequest)(nil),       // 7: collector.CalendarRequest
+	(*TasksRepsonse)(nil),         // 8: collector.TasksRepsonse
+	(*Task)(nil),                  // 9: collector.Task
+	(*ReviewsResponse)(nil),       // 10: collector.ReviewsResponse
+	(*Review)(nil),                // 11: collector.Review
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
 }
 var file_collector_proto_depIdxs = []int32{
-	2, // 0: collector.SlotsResponse.slots:type_name -> collector.Slot
-	0, // 1: collector.CollectorService.GetAvailableSlots:input_type -> collector.SlotsRequest
-	3, // 2: collector.CollectorService.BookSlot:input_type -> collector.BookRequest
-	5, // 3: collector.CollectorService.AuthorizeUser:input_type -> collector.AuthRequest
-	1, // 4: collector.CollectorService.GetAvailableSlots:output_type -> collector.SlotsResponse
-	4, // 5: collector.CollectorService.BookSlot:output_type -> collector.BookResponse
-	6, // 6: collector.CollectorService.AuthorizeUser:output_type -> collector.AuthResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2,  // 0: collector.SlotsResponse.slots:type_name -> collector.Slot
+	9,  // 1: collector.TasksRepsonse.task:type_name -> collector.Task
+	12, // 2: collector.Task.closest_slot_time:type_name -> google.protobuf.Timestamp
+	11, // 3: collector.ReviewsResponse.review:type_name -> collector.Review
+	12, // 4: collector.Review.slot_time:type_name -> google.protobuf.Timestamp
+	0,  // 5: collector.CollectorService.GetAvailableSlots:input_type -> collector.SlotsRequest
+	3,  // 6: collector.CollectorService.BookSlot:input_type -> collector.BookRequest
+	5,  // 7: collector.CollectorService.AuthorizeUser:input_type -> collector.AuthRequest
+	7,  // 8: collector.CollectorService.UpdateTasks:input_type -> collector.CalendarRequest
+	7,  // 9: collector.CollectorService.UpdateReviews:input_type -> collector.CalendarRequest
+	1,  // 10: collector.CollectorService.GetAvailableSlots:output_type -> collector.SlotsResponse
+	4,  // 11: collector.CollectorService.BookSlot:output_type -> collector.BookResponse
+	6,  // 12: collector.CollectorService.AuthorizeUser:output_type -> collector.AuthResponse
+	8,  // 13: collector.CollectorService.UpdateTasks:output_type -> collector.TasksRepsonse
+	10, // 14: collector.CollectorService.UpdateReviews:output_type -> collector.ReviewsResponse
+	10, // [10:15] is the sub-list for method output_type
+	5,  // [5:10] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_collector_proto_init() }
@@ -474,7 +786,7 @@ func file_collector_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_collector_proto_rawDesc), len(file_collector_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

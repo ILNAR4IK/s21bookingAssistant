@@ -16,10 +16,11 @@ type BookingUseCase struct {
 	collector collector.Collector
 }
 
-func NewBooking(repo *repository.PostgresRepository, notifier *schoolNotifier.RocketNotifier) *BookingUseCase {
+func NewBooking(repo *repository.PostgresRepository, notifier *schoolNotifier.RocketNotifier, coll collector.Collector) *BookingUseCase {
 	return &BookingUseCase{
-		repo:     repo,
-		notifier: notifier,
+		repo:      repo,
+		notifier:  notifier,
+		collector: coll,
 	}
 }
 
@@ -81,6 +82,47 @@ func (usecase *BookingUseCase) runCheck(ctx context.Context) {
 		err = usecase.notifier.SendMessage(ctx, slot.Student, message)
 		if err != nil {
 			log.Printf("ошибка отправки сообщения в Рокет пользователю %s - %s: %v", slot.Student, message, err)
+		}
+	}
+}
+
+func (usecase *BookingUseCase) UpdateTables(ctx context.Context) {
+
+	usecase.repo.DeleteProjects()
+	usecase.repo.DeleteRegistrations()
+
+	// достаем из базы всех пользователей
+	users, err := usecase.repo.GetUsers()
+	if err != nil {
+		log.Printf("Список юзеров не обновился %v", err)
+		return
+	}
+
+	if len(users) == 0 {
+		log.Printf("Юзеров в базе букинг не обнаружено")
+		return
+	}
+	log.Printf("в базе менеджера найдено %d юзеров", len(users))
+
+	for _, v := range users {
+		log.Printf("обрабатываем юзера: %v", v)
+		login := v
+		projects, err := usecase.collector.UpdateProjects(ctx, login)
+		if err != nil {
+			log.Printf("Список юзеров не обновился %v", err)
+			return
+		}
+		err = usecase.repo.SaveProjects(projects)
+		if err != nil {
+			return
+		}
+		registrations, err := usecase.collector.UpdateRegistrations(ctx, login)
+		if err != nil {
+			return
+		}
+		err = usecase.repo.SaveRegistrations(registrations)
+		if err != nil {
+			return
 		}
 	}
 }

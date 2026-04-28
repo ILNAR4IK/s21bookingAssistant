@@ -1,7 +1,9 @@
 package main
 
 import (
+	coll "booking-manager/internal/collector"
 	book_pb "booking-manager/internal/pb/booking"
+	"booking-manager/internal/pb/collector"
 	not_pb "booking-manager/internal/pb/notifier"
 	"booking-manager/internal/pb/rocket"
 	"booking-manager/internal/repository"
@@ -21,6 +23,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 func initDB(dbURL string) *sql.DB {
@@ -57,7 +60,7 @@ func main() {
 	defer db.Close()
 	repo := repository.NewPostgresRepository(db)
 
-	//Открываем  GPRC порт на прием
+	//Открываем GPRC порт на прием
 	lis, err := net.Listen("tcp", grpcPort)
 	if err != nil {
 		log.Fatalf("Не удалось открыть порт %s: %v", grpcPort, err)
@@ -80,13 +83,23 @@ func main() {
 	log.Printf("Стучимся в Рокет через порт %s", os.Getenv("ROCKET_ADDR"))
 	defer rocketConn.Close()
 
+	collectorAdr := os.Getenv("COLLECTOR_ADDR")
+	collectorConn, err := grpc.NewClient(collectorAdr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("Не удается связаться с Рокет Нотифаером %v", err)
+	}
+	log.Printf("Стучимся в Рокет через порт %s", os.Getenv("ROCKET_ADDR"))
+	defer rocketConn.Close()
+
 	notifClient := not_pb.NewNotifierServiceClient(notifConn)
 	rocketClient := rocket.NewRocketServiceClient(rocketConn)
-	bookingSrv := server.NewBookingServer(db, notifClient, rocketClient)
+	collectorClient := collector.NewCollectorServiceClient(collectorConn)
+	bookingSrv := server.NewBookingServer(db, notifClient, rocketClient, collectorClient)
 	book_pb.RegisterBookingServiceServer(grpcServer, bookingSrv)
 
 	schoolNot := schoolNotifier.NewRocketNotifier(rocketClient)
-	uc := usecase.NewBooking(repo, schoolNot)
+	coll := coll.NewCollector(collectorClient)
+	uc := usecase.NewBooking(repo, schoolNot, coll)
 
 	// запуск SoonSlotsManager для проверки ближайших проверок и уведомления через рокет
 	go uc.SoonSlotsManager(ctx)
@@ -94,6 +107,34 @@ func main() {
 	reflection.Register(grpcServer)
 
 	fmt.Printf("Booking manager запущен на порту %s\n", grpcPort)
+
+	// прогрев базы при входе
+	log.Print("начат прогрев базы  booking manager")
+	uc.UpdateTables(ctx)
+	log.Print(" завершен прогрев базы  booking manager")
+
+	go func() {
+		min, _ := time.ParseDuration(os.Getenv("INTERVAL"))
+		log.Printf("запущена горутина с таймеров в %s", min)
+		interval := min
+		now := time.Now()
+		nextTick := now.Truncate(interval).Add(interval).Add(time.Minute)
+		diff := time.Until(nextTick)
+		timer := time.NewTimer(diff)
+		select {
+		case <-timer.C:
+			// обновление базы данных каждые interval минут
+			go uc.UpdateTables(ctx)
+
+		}
+
+		go uc.UpdateTables(ctx)
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for range ticker.C {
+			go uc.UpdateTables(ctx)
+		}
+	}()
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
